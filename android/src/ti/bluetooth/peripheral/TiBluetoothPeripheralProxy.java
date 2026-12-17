@@ -101,13 +101,13 @@ public class TiBluetoothPeripheralProxy extends KrollProxy {
             if (notifyOnDisconnection) {
               onPeripheralConnectionStateChangedListener
                   .onPeripheralConnectionStateDisconnected(
-                      TiBluetoothPeripheralProxy.this);
+                      TiBluetoothPeripheralProxy.this, status);
             }
           }
         } else {
           onPeripheralConnectionStateChangedListener
               .onPeripheralConnectionStateError(
-                  TiBluetoothPeripheralProxy.this);
+                  TiBluetoothPeripheralProxy.this, status);
         }
       }
 
@@ -276,6 +276,21 @@ public class TiBluetoothPeripheralProxy extends KrollProxy {
   @Kroll.method
   public String getName() {
     return bluetoothDevice.getName();
+  }
+
+  /**
+   * The phone's pairing state for this peripheral: 10 = not paired, 11 = pairing,
+   * 12 = paired (BluetoothDevice.BOND_*), or -1 when it cannot be read.
+   */
+  @Kroll.getProperty
+  @Kroll.method
+  public int getBondState() {
+    try {
+      return bluetoothDevice.getBondState();
+    } catch (SecurityException e) {
+      Log.w(LCAT, "Cannot read the bond state: " + e.getMessage());
+      return -1;
+    }
   }
 
   @Kroll.getProperty

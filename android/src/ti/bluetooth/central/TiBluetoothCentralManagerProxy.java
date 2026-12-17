@@ -115,14 +115,24 @@ public class TiBluetoothCentralManagerProxy
 
   @Override
   public void onPeripheralConnectionStateDisconnected(
-      TiBluetoothPeripheralProxy peripheral) {
-    fireCentralManagerEvent(DID_DISCONNECT_PERIPHERAL, peripheral);
+      TiBluetoothPeripheralProxy peripheral, int status) {
+    KrollDict kd = new KrollDict();
+    kd.put("peripheral", peripheral);
+    kd.put("status", status);
+
+    fireEvent(DID_DISCONNECT_PERIPHERAL, kd);
   }
 
   @Override
-  public void
-  onPeripheralConnectionStateError(TiBluetoothPeripheralProxy peripheral) {
-    fireCentralManagerEvent(DID_FAIL_TO_CONNECT_PERIPHERAL, peripheral);
+  public void onPeripheralConnectionStateError(
+      TiBluetoothPeripheralProxy peripheral, int status) {
+    // the status is the only clue to why a connection failed or dropped (it was discarded before 4.1.3)
+    KrollDict kd = new KrollDict();
+    kd.put("peripheral", peripheral);
+    kd.put("status", status);
+    kd.put("error", "GATT status " + status);
+
+    fireEvent(DID_FAIL_TO_CONNECT_PERIPHERAL, kd);
   }
 
   @Kroll.method
