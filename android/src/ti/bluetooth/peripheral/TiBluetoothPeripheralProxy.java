@@ -188,6 +188,10 @@ public class TiBluetoothPeripheralProxy extends KrollProxy {
 
   public void disconnectPeripheral() {
     clearGattQueue();
+    // null when the connection never succeeded (e.g. an app closing a link that failed to open)
+    if (bluetoothGatt == null) {
+      return;
+    }
     bluetoothGatt.disconnect();
     bluetoothGatt.close();
   }
